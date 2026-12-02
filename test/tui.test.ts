@@ -294,37 +294,6 @@ describe("kowari TUI", () => {
     expect(frame).not.toMatch(/col\s+status/);
   });
 
-  test("Tab completes as far as the matches agree, then a unique match; Shift-Tab takes the highlighted one", async () => {
-    await db.admin.unsafe(`create table if not exists shipment_leg (id int)`);
-    try {
-      const s = await open([connection("local", "local")]);
-      await connectFirst(s);
-
-      await s.mockInput.typeText("select * from sh");
-      await until(s, (f) => /tbl\s+shipment_leg/.test(f));
-      s.mockInput.pressTab();
-      let frame = await until(s, (f) => /from shipment\s/.test(f));
-      expect(frame).toMatch(/tbl\s+shipment_leg/);
-
-      await s.mockInput.typeText("_");
-      s.mockInput.pressTab();
-      await until(s, (f) => f.includes("select * from shipment_leg"));
-      frame = await settled(s);
-      expect(frame).not.toMatch(/tbl\s+shipment_leg/);
-
-      for (let i = 0; i < "shipment_leg".length; i++) s.mockInput.pressBackspace();
-      await s.mockInput.typeText("sh");
-      await until(s, (f) => /tbl\s+shipment/.test(f));
-      s.mockInput.pressTab({ shift: true });
-      await until(s, (f) => !/tbl\s+shipment/.test(f));
-      frame = await settled(s);
-      expect(frame).not.toMatch(/tbl\s+shipment/);
-      expect(frame).toContain("select * from shipment ");
-    } finally {
-      await db.admin.unsafe(`drop table if exists shipment_leg`);
-    }
-  });
-
   test("the popup closes when the connection screen opens", async () => {
     const s = await open([connection("local", "local")]);
     await connectFirst(s);

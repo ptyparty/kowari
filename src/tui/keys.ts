@@ -123,8 +123,7 @@ export const bindings: Binding[] = [
   { group: "Insert", label: "back to normal mode", keys: "Esc", send: esc, when: ["insert"] },
   { group: "Insert", label: "complete", keys: "^␣", send: "\u0000", when: ["insert"] },
   { group: "Completion", label: "choose", keys: "↑↓", when: ["completion"] },
-  { group: "Completion", label: "complete as far as the matches agree", keys: "Tab", send: "\t", when: ["completion"] },
-  { group: "Completion", label: "take the highlighted one", keys: "⇧Tab", send: `${esc}[Z`, when: ["completion"] },
+  { group: "Completion", label: "take the highlighted one", keys: "Tab", send: "\t", when: ["completion"] },
   { group: "Completion", label: "close and leave insert mode", keys: "Esc", send: esc, when: ["completion"] },
 
   { group: "Tables", label: "choose", keys: "↑↓  jk", when: ["tables"] },

@@ -22,7 +22,7 @@ import { keyringKey, systemKeyring, type Keyring } from "../connections/keyring.
 import { type ConnectionParams, type Resolution, type ResolvedConnection } from "../connections/resolve.ts";
 import { displayValue } from "../format.ts";
 import { emptyCatalog, loadCatalog, type Catalog } from "../sql/catalog.ts";
-import { complete, matchesPrefix, type Completion, type CompletionKind, type CompletionResult } from "../sql/complete.ts";
+import { complete, type Completion, type CompletionKind, type CompletionResult } from "../sql/complete.ts";
 import { quoteIdent } from "../sql/ident.ts";
 import { statementAt, statementText } from "../sql/statements.ts";
 import { scan, type TokenKind } from "../sql/tokens.ts";
@@ -819,8 +819,7 @@ export class App {
         this.renderPopup();
         return true;
       case "tab":
-        if (key.shift) this.acceptCompletion();
-        else this.completeCommonPrefix();
+        this.acceptCompletion();
         return true;
       case "escape":
         this.closeCompletion();
@@ -858,20 +857,6 @@ export class App {
     }
     this.popup = { result, index: 0 };
     this.renderPopup();
-  }
-
-  private completeCommonPrefix(): void {
-    const fresh = this.freshCompletion();
-    if (!fresh) return;
-    const candidates = fresh.result.items.filter((i) => matchesPrefix(i, fresh.result.word));
-    if (candidates.length === 1) {
-      this.replaceWord(fresh.result, candidates[0]!.insert, true);
-      return;
-    }
-    const word = fresh.result.word.toLowerCase();
-    if (!candidates.every((i) => i.insert.toLowerCase().startsWith(word))) return;
-    const prefix = commonPrefix(candidates.map((i) => i.insert));
-    if (prefix.length > word.length) this.replaceWord(fresh.result, prefix, false);
   }
 
   private acceptCompletion(): void {
@@ -1948,17 +1933,6 @@ export function detailText(value: unknown): string {
     }
   }
   return displayValue(value);
-}
-
-function commonPrefix(values: string[]): string {
-  if (values.length === 0) return "";
-  let prefix = values[0]!;
-  for (const value of values.slice(1)) {
-    let i = 0;
-    while (i < prefix.length && i < value.length && prefix[i]!.toLowerCase() === value[i]!.toLowerCase()) i += 1;
-    prefix = prefix.slice(0, i);
-  }
-  return prefix;
 }
 
 function newlineCounts(text: string): number[] {
